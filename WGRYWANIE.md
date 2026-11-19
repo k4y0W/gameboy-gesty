@@ -50,14 +50,14 @@ Wszystko idzie do **żeńskich** złączy Arduino na Nucleo, poza diodą ekranu.
 
 | Element | Nucleo |
 |---|---|
-| GÓRA | D2 |
-| DÓŁ | D4 |
-| LEWO | D5 |
-| PRAWO | D6 |
-| A | D7 |
-| B | D14 |
-| START | D1 |
-| buzzer: jedna nóżka | D3 |
+| GÓRA | A0 |
+| DÓŁ | A1 |
+| LEWO | A2 |
+| PRAWO | A3 |
+| A | D2 |
+| B | D4 |
+| START | D5 |
+| buzzer: jedna nóżka | D6 |
 | buzzer: druga nóżka | GND |
 
 - **Przycisk 12×12 ma 4 nóżki połączone parami:** jedna para idzie do pinu z tabeli, druga do GND (CN14 pin 7, obok D13).

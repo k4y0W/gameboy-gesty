@@ -3,10 +3,11 @@
  *
  * Przyciski (tact switch 12x12, 4 nóżki): jedna para nóżek do pinu, druga do GND.
  * Piny mają podciąganie do 3,3 V, więc naciśnięcie daje stan niski.
- *   GORA  D2  PD0      A      D7  PE11
- *   DOL   D4  PE0      B      D14 PC1
- *   LEWO  D5  PE10     START  D1  PD8
- *   PRAWO D6  PD5
+ * Piny według schematu płytki konsoli:
+ *   GORA  A0  PF5      A      D2  PD0
+ *   DOL   A1  PC10     B      D4  PE0
+ *   LEWO  A2  PF6      START  D5  PE10
+ *   PRAWO A3  PA2
  * Klawiatura (tools/keys.py): W A S D, spacja lub J = A, K = B, Enter = START.
  * Niebieski przycisk USER na Nucleo: krótko = DOL, pół sekundy = A, 1,5 s = B.
  */

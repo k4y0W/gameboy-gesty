@@ -26,12 +26,12 @@ const note_t SOUND_START[] = {{1047, 80}, {1319, 80}, {1568, 80}, {2093, 160}, {
 static void output_tone(uint16_t hz)
 {
     if (hz == 0 || volume == 0) {
-        TIM1->CCR1 = 0;
+        TIM1->CCR4 = 0;
         return;
     }
     uint32_t period = COUNTER_HZ / hz;
     TIM1->ARR = period - 1u;
-    TIM1->CCR1 = period * VOLUME_PERMILLE[volume] / 1000u;
+    TIM1->CCR4 = period * VOLUME_PERMILLE[volume] / 1000u;
     TIM1->EGR = TIM_EGR_UG;
 }
 
@@ -55,22 +55,23 @@ static uint32_t measure_timer_clock(void)
 
 void buzzer_init(void)
 {
-    __HAL_RCC_GPIOE_CLK_ENABLE();
+    __HAL_RCC_GPIOD_CLK_ENABLE();
     __HAL_RCC_TIM1_CLK_ENABLE();
 
     GPIO_InitTypeDef gpio = {0};
-    gpio.Pin = GPIO_PIN_9;
+    gpio.Pin = GPIO_PIN_5; /* D6 = PD5, TIM1_CH4N */
     gpio.Mode = GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
     gpio.Speed = GPIO_SPEED_FREQ_LOW;
     gpio.Alternate = GPIO_AF1_TIM1;
-    HAL_GPIO_Init(GPIOE, &gpio);
+    HAL_GPIO_Init(GPIOD, &gpio);
 
     uint32_t clock = measure_timer_clock();
     TIM1->PSC = clock / COUNTER_HZ - 1u;
-    TIM1->CCMR1 = TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE; /* PWM tryb 1 */
-    TIM1->CCER = TIM_CCER_CC1E;
-    TIM1->CCR1 = 0;
+    /* Kanał 4, wyjście komplementarne CH4N: tylko ono jest na pinie buzzera. */
+    TIM1->CCMR2 = TIM_CCMR2_OC4M_1 | TIM_CCMR2_OC4M_2 | TIM_CCMR2_OC4PE; /* PWM tryb 1 */
+    TIM1->CCER = TIM_CCER_CC4NE;
+    TIM1->CCR4 = 0;
     TIM1->ARR = 999u;
     TIM1->BDTR = TIM_BDTR_MOE; /* timer zaawansowany: bez MOE wyjście milczy */
     TIM1->EGR = TIM_EGR_UG;

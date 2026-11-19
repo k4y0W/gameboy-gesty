@@ -1,5 +1,5 @@
 /*
- * Buzzer piezo pasywny (KPT1410) na D3 = PE9, sygnał PWM z TIM1_CH1, drugi pin do GND.
+ * Buzzer piezo pasywny (KPT1410) na D6 = PD5, sygnał PWM z TIM1_CH4N, drugi pin do GND.
  * Wysokość dźwięku to częstotliwość PWM, głośność to wypełnienie (0 = cisza).
  * Melodie grają się w tle: buzzer_update wywoływane w pętli przełącza nuty.
  */

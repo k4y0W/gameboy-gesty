@@ -13,17 +13,13 @@
 #define RESET_PIN GPIO_PIN_12
 
 #define MAX_SCALE 4
-#if CAMERA_LINK_SPI
 /*
- * 200 MHz / 16 = 12,5 MHz. Przy 25 MHz ekran gubił bity, gdy zegar SCK
- * miał odgałęzienie do kamery (wspólna magistrala SPI).
+ * 200 MHz / 16 = 12,5 MHz i łagodne zbocza. Przy 25 MHz ekran gubił bity, gdy linie
+ * SPI były dłuższe lub rozgałęzione (kamera na SCK, kable i płytka konsoli).
+ * Z tą prędkością menu i gry działały na sprzęcie.
  */
 #define LCD_PRESCALER SPI_BAUDRATEPRESCALER_16
 #define SCK_SPEED GPIO_SPEED_FREQ_MEDIUM
-#else
-#define LCD_PRESCALER SPI_BAUDRATEPRESCALER_8 /* 200 MHz / 8 = 25 MHz, tylko ekran na magistrali */
-#define SCK_SPEED GPIO_SPEED_FREQ_VERY_HIGH
-#endif
 #define MAX_IMAGE_WIDTH 160
 
 static SPI_HandleTypeDef hspi5;

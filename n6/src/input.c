@@ -18,10 +18,15 @@ typedef struct {
     uint8_t bit;
 } button_pin_t;
 
+/* Piny według schematu płytki konsoli (złącza Arduino CN4 i CN13). */
 static const button_pin_t BUTTONS[] = {
-    {GPIOD, GPIO_PIN_0, BTN_UP},     {GPIOE, GPIO_PIN_0, BTN_DOWN}, {GPIOE, GPIO_PIN_10, BTN_LEFT},
-    {GPIOD, GPIO_PIN_5, BTN_RIGHT},  {GPIOE, GPIO_PIN_11, BTN_A},   {GPIOC, GPIO_PIN_1, BTN_B},
-    {GPIOD, GPIO_PIN_8, BTN_START},
+    {GPIOF, GPIO_PIN_5, BTN_UP},     /* A0 */
+    {GPIOC, GPIO_PIN_10, BTN_DOWN},  /* A1 */
+    {GPIOF, GPIO_PIN_6, BTN_LEFT},   /* A2 */
+    {GPIOA, GPIO_PIN_2, BTN_RIGHT},  /* A3 */
+    {GPIOD, GPIO_PIN_0, BTN_A},      /* D2 */
+    {GPIOE, GPIO_PIN_0, BTN_B},      /* D4 */
+    {GPIOE, GPIO_PIN_10, BTN_START}, /* D5 */
 };
 #define BUTTON_COUNT (sizeof(BUTTONS) / sizeof(BUTTONS[0]))
 
@@ -36,9 +41,11 @@ static uint8_t user_b_sent;
 
 void input_init(void)
 {
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_GPIOD_CLK_ENABLE();
     __HAL_RCC_GPIOE_CLK_ENABLE();
-    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOF_CLK_ENABLE();
     GPIO_InitTypeDef gpio = {0};
     gpio.Mode = GPIO_MODE_INPUT;
     gpio.Pull = GPIO_PULLUP;

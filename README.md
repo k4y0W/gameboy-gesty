@@ -23,22 +23,22 @@ Zanim przyciski trafią na płytkę, zastępuje je klawiatura Maca w `tools/keys
 
 ### Przyciski i buzzer
 
-Wszystko wpina się w żeńskie gniazda Arduino przewodami żeńsko-żeńskimi, bez lutowania. Piny według tabeli 12 w UM3417.
+Piny według schematu płytki konsoli (złącza Arduino CN4 i CN13), sprawdzone z tabelą 12 w UM3417.
 
 | Element | Pin na płytce | Pin STM32 |
 |---|---|---|
-| GORA | D2 | PD0 |
-| DOL | D4 | PE0 |
-| LEWO | D5 | PE10 |
-| PRAWO | D6 | PD5 |
-| A | D7 | PE11 |
-| B | D14 | PC1 |
-| START | D1 | PD8 |
-| Buzzer KPT1410 (pasywny) | D3 (PWM TIM1_CH1) | PE9 |
+| GORA | A0 | PF5 |
+| DOL | A1 | PC10 |
+| LEWO | A2 | PF6 |
+| PRAWO | A3 | PA2 |
+| A | D2 | PD0 |
+| B | D4 | PE0 |
+| START | D5 | PE10 |
+| Buzzer KPT1410 (pasywny) | D6 (PWM TIM1_CH4N) | PD5 |
 
 - **Przycisk 12×12 (4 nóżki):** nóżki są połączone parami wewnątrz. Jedna para idzie do pinu z tabeli, druga do GND. Wejścia mają podciąganie do 3,3 V, więc nic więcej nie trzeba.
 - **Wspólne GND bez płytki stykowej:** drugą nóżką tej samej pary GND można przeciągnąć przewód do następnego przycisku i tak dalej w łańcuchu. GND jest w CN14 obok D13 oraz w CN5.
-- **Buzzer:** jedna nóżka do D3, druga do GND. Głośność to wypełnienie PWM.
+- **Buzzer:** jedna nóżka do D6, druga do GND. Głośność to wypełnienie PWM.
 
 ## Stan projektu
 
