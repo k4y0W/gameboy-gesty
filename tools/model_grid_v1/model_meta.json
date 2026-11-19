@@ -1,0 +1,29 @@
+{
+  "classes": [
+    "tlo",
+    "dlon",
+    "piesc"
+  ],
+  "grid": 12,
+  "weights": [
+    1.0,
+    20.0,
+    80.0
+  ],
+  "float": {
+    "wykryte": 0.9688083177819248,
+    "trafione_polozenie": 0.8043188483071181,
+    "dobra_klasa_przy_trafieniu": 0.9705004971826318,
+    "falszywe_alarmy": 0.5947955390334573,
+    "z_dlonia": 7502,
+    "bez_dloni": 807
+  },
+  "int8": {
+    "wykryte": 0.9714742735270594,
+    "trafione_polozenie": 0.8039189549453479,
+    "dobra_klasa_przy_trafieniu": 0.9699883933012767,
+    "falszywe_alarmy": 0.5985130111524164,
+    "z_dlonia": 7502,
+    "bez_dloni": 807
+  }
+}

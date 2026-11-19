@@ -1,0 +1,16 @@
+# Środowiska i pliki tymczasowe
+.DS_Store
+__pycache__/
+tools/.venv/
+.vscode/
+
+# Wyniki kompilacji (gotowe pliki do wgrania są w firmware/)
+n6/build/
+n6/core/
+esp32cam/.pio/
+build/
+
+# Duże dane treningowe: do pobrania i odtworzenia skryptami z tools/
+tools/external/
+tools/data*/
+*.npz

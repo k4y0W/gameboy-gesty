@@ -1,0 +1,114 @@
+/* Rysowanie Snake'a: pełny ekran tylko przy zmianie stanu, w trakcie gry same zmienione pola. */
+#include "game_screen.h"
+
+#include <stdio.h>
+
+#include "lcd.h"
+
+#define COLOR_BOARD 0x0000u
+#define COLOR_BAR 0x2104u
+#define COLOR_SNAKE 0x07E0u
+#define COLOR_HEAD 0xAFE5u
+#define COLOR_FOOD 0xF800u
+#define COLOR_TEXT 0xFFFFu
+#define COLOR_HINT 0xFFE0u
+
+static void draw_cell(snake_cell_t cell, uint16_t color)
+{
+    /* Jeden piksel odstępu między polami, żeby wąż był czytelny. */
+    lcd_fill_rect((uint16_t)(cell.x * GAME_CELL), (uint16_t)(GAME_TOP + cell.y * GAME_CELL), GAME_CELL - 1,
+                  GAME_CELL - 1, color);
+}
+
+static void clear_cell(snake_cell_t cell)
+{
+    lcd_fill_rect((uint16_t)(cell.x * GAME_CELL), (uint16_t)(GAME_TOP + cell.y * GAME_CELL), GAME_CELL, GAME_CELL,
+                  COLOR_BOARD);
+}
+
+static void draw_message(const char *line1, const char *line2)
+{
+    enum { CHAR_W = 12 };
+    int len1 = 0;
+    int len2 = 0;
+    while (line1[len1] != '\0') {
+        len1++;
+    }
+    while (line2[len2] != '\0') {
+        len2++;
+    }
+    lcd_draw_text((uint16_t)((GAME_BOARD_W - len1 * CHAR_W) / 2), 100, line1, COLOR_HINT, COLOR_BOARD);
+    lcd_draw_text((uint16_t)((GAME_BOARD_W - len2 * CHAR_W) / 2), 124, line2, COLOR_TEXT, COLOR_BOARD);
+}
+
+void game_screen_full(const snake_t *g)
+{
+    lcd_fill_rect(0, 0, LCD_WIDTH, GAME_TOP, COLOR_BAR);
+    lcd_fill_rect(0, GAME_TOP, GAME_BOARD_W, LCD_HEIGHT - GAME_TOP, COLOR_BOARD);
+    lcd_fill_rect(GAME_BOARD_W, GAME_TOP, LCD_WIDTH - GAME_BOARD_W, LCD_HEIGHT - GAME_TOP, COLOR_BAR);
+    for (uint16_t i = 0; i < g->length; i++) {
+        uint16_t index = (uint16_t)((g->head + SNAKE_MAX_CELLS - i) % SNAKE_MAX_CELLS);
+        draw_cell(g->body[index], i == 0 ? COLOR_HEAD : COLOR_SNAKE);
+    }
+    if (g->state != SNAKE_WON) {
+        draw_cell(g->food, COLOR_FOOD);
+    }
+
+    switch (g->state) {
+    case SNAKE_READY:
+        draw_message("SNAKE", "PIESC START");
+        break;
+    case SNAKE_PAUSED:
+        draw_message("PAUZA", "PIESC DALEJ");
+        break;
+    case SNAKE_GAME_OVER:
+        draw_message("KONIEC", "PIESC OD NOWA");
+        break;
+    case SNAKE_WON:
+        draw_message("WYGRANA", "PIESC OD NOWA");
+        break;
+    case SNAKE_RUNNING:
+        break;
+    }
+}
+
+void game_screen_changes(const snake_t *g, const snake_changes_t *c)
+{
+    if (!c->moved) {
+        return;
+    }
+    if (c->has_cleared) {
+        clear_cell(c->cleared);
+    }
+    if (g->length > 1) {
+        /* Poprzednia głowa staje się zwykłym fragmentem ciała. */
+        uint16_t previous = (uint16_t)((g->head + SNAKE_MAX_CELLS - 1) % SNAKE_MAX_CELLS);
+        draw_cell(g->body[previous], COLOR_SNAKE);
+    }
+    draw_cell(c->head, COLOR_HEAD);
+    if (c->has_food) {
+        draw_cell(c->food, COLOR_FOOD);
+    }
+}
+
+void game_screen_status(const snake_t *g)
+{
+    char text[16];
+    snprintf(text, sizeof(text), "WYNIK %-4u", (unsigned)g->score);
+    lcd_draw_text(4, 1, text, COLOR_TEXT, COLOR_BAR);
+}
+
+void game_screen_preview(const uint8_t *pixels, uint16_t w, uint16_t h)
+{
+    lcd_draw_gray(GAME_BOARD_W, GAME_TOP, pixels, w, h, 1);
+}
+
+void game_screen_gesture(const char *label, int percent)
+{
+    char line1[8];
+    char line2[8];
+    snprintf(line1, sizeof(line1), "%-5s", label);
+    snprintf(line2, sizeof(line2), "%3d%%", percent);
+    lcd_draw_text(GAME_BOARD_W + 4, GAME_TOP + 96 + 10, line1, COLOR_HINT, COLOR_BAR);
+    lcd_draw_text(GAME_BOARD_W + 4, GAME_TOP + 96 + 30, line2, COLOR_TEXT, COLOR_BAR);
+}

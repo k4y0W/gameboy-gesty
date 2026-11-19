@@ -1,0 +1,74 @@
+{
+  "gestures": [
+    "none",
+    "up",
+    "down",
+    "left",
+    "right",
+    "fist"
+  ],
+  "val_accuracy_int8": 0.8835046500244738,
+  "train_sessions": [
+    "hagrid_train_0",
+    "hagrid_train_1",
+    "hagrid_train_2",
+    "hagrid_train_3"
+  ],
+  "val_sessions": [
+    "hagrid_val"
+  ],
+  "confusion": [
+    [
+      461,
+      73,
+      29,
+      13,
+      17,
+      1
+    ],
+    [
+      24,
+      259,
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      12,
+      9,
+      266,
+      0,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      2,
+      269,
+      14,
+      0
+    ],
+    [
+      5,
+      1,
+      0,
+      9,
+      273,
+      0
+    ],
+    [
+      15,
+      3,
+      0,
+      0,
+      2,
+      277
+    ]
+  ],
+  "input_scale": 0.003921568859368563,
+  "input_zero_point": -128,
+  "output_scale": 0.00390625,
+  "output_zero_point": -128
+}
