@@ -13,7 +13,7 @@ if not exist "%CLI%\STM32_Programmer_CLI.exe" (
 )
 
 rem PC = punkt startu z pliku gameboy_n6_ram.elf, MSP = koniec RAM programu.
-"%CLI%\STM32_Programmer_CLI.exe" -c port=SWD mode=HOTPLUG ap=1 --halt -d "%~dp0gameboy_n6_ram.elf" -coreReg MSP=0x34200000 PC=0x3418BD98 --run
+"%CLI%\STM32_Programmer_CLI.exe" -c port=SWD mode=HOTPLUG ap=1 --halt -d "%~dp0gameboy_n6_ram.elf" -coreReg MSP=0x34200000 PC=0x3418C420 XPSR=0x01000000 PRIMASK=0 FAULTMASK=0 BASEPRI=0 CONTROL=0 --run
 
 echo.
 echo Jesli wyzej jest "Core run", konsola dziala. Przy kolejnym uruchomieniu najpierw odlacz i podlacz USB.

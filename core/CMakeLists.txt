@@ -9,6 +9,7 @@ add_library(gesture_core STATIC
     src/gesture.c
     src/hand.c
     src/dino.c
+    src/name_entry.c
     src/scoreboard.c
     src/snake.c
 )
@@ -19,6 +20,10 @@ target_compile_options(gesture_core PRIVATE -Wall -Wextra -Werror)
 enable_testing()
 add_executable(test_core tests/test_core.c)
 target_link_libraries(test_core PRIVATE gesture_core)
-target_compile_options(test_core PRIVATE -Wall -Wextra -Werror -g -fsanitize=address,undefined)
-target_link_options(test_core PRIVATE -fsanitize=address,undefined)
+if(NOT WIN32)
+    target_compile_options(test_core PRIVATE -Wall -Wextra -Werror -g -fsanitize=address,undefined)
+    target_link_options(test_core PRIVATE -fsanitize=address,undefined)
+else()
+    target_compile_options(test_core PRIVATE -Wall -Wextra -Werror -g)
+endif()
 add_test(NAME test_core COMMAND test_core)

@@ -47,7 +47,20 @@ typedef enum {
     SCREEN_SNAKE,
     SCREEN_DINO,
     SCREEN_SCORES,
+    SCREEN_PHOTO,
+    SCREEN_NAME,
 } screen_id_t;
+
+/* Kontekst przekazywany z gry do ekranów zdjęcia rekordzisty i wpisywania nicku. */
+typedef struct {
+    int game;              /* GAME_SNAKE lub GAME_DINO */
+    int place;             /* pozycja 1..SCOREBOARD_SIZE */
+    screen_id_t return_to; /* ekran końca gry po zapisaniu nicku */
+    bool is_record;        /* true dla nowego rekordu sesji (miejsce 1, wynik > 0) */
+    bool returning;        /* true przy powrocie z SCREEN_NAME na ekran końca gry */
+} record_ctx_t;
+
+extern record_ctx_t record_ctx;
 
 /* Każdy ekran: enter rysuje go od zera, update zwraca ekran na następny krok. */
 void menu_enter(void);
@@ -60,5 +73,10 @@ void snake_screen_enter(uint32_t now);
 screen_id_t snake_screen_update(uint32_t now, const controls_t *c);
 void dino_screen_enter(uint32_t now);
 screen_id_t dino_screen_update(uint32_t now, const controls_t *c);
+void photo_screen_enter(uint32_t now);
+void photo_screen_frame(const uint8_t *pixels);
+screen_id_t photo_screen_update(uint32_t now, const controls_t *c);
+void name_screen_enter(uint32_t now);
+screen_id_t name_screen_update(uint32_t now, const controls_t *c);
 
 #endif

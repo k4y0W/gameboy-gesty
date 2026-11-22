@@ -18,15 +18,15 @@ typedef struct {
     uint8_t bit;
 } button_pin_t;
 
-/* Piny według schematu płytki konsoli (złącza Arduino CN4 i CN13). */
+/* Piny według schematu płytki konsoli (obrót o 180°: GORA<->DOL, LEWO<->PRAWO, A<->START). */
 static const button_pin_t BUTTONS[] = {
-    {GPIOF, GPIO_PIN_5, BTN_UP},     /* A0 */
-    {GPIOC, GPIO_PIN_10, BTN_DOWN},  /* A1 */
-    {GPIOF, GPIO_PIN_6, BTN_LEFT},   /* A2 */
-    {GPIOA, GPIO_PIN_2, BTN_RIGHT},  /* A3 */
-    {GPIOD, GPIO_PIN_0, BTN_A},      /* D2 */
+    {GPIOF, GPIO_PIN_5, BTN_DOWN},   /* A0 (obrócone: dawniej GORA) */
+    {GPIOC, GPIO_PIN_10, BTN_UP},    /* A1 (obrócone: dawniej DOL) */
+    {GPIOF, GPIO_PIN_6, BTN_RIGHT},  /* A2 (obrócone: dawniej LEWO) */
+    {GPIOA, GPIO_PIN_2, BTN_LEFT},   /* A3 (obrócone: dawniej PRAWO) */
+    {GPIOD, GPIO_PIN_0, BTN_START},  /* D2 (zamienione z START) */
     {GPIOE, GPIO_PIN_0, BTN_B},      /* D4 */
-    {GPIOE, GPIO_PIN_10, BTN_START}, /* D5 */
+    {GPIOE, GPIO_PIN_10, BTN_A},     /* D5 (fizyczny START działa jako A) */
 };
 #define BUTTON_COUNT (sizeof(BUTTONS) / sizeof(BUTTONS[0]))
 

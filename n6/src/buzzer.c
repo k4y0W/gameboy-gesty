@@ -22,6 +22,7 @@ const note_t SOUND_JUMP[] = {{900, 25}, {1400, 25}, {0, 0}};
 const note_t SOUND_POINT[] = {{2600, 50}, {0, 30}, {2600, 80}, {0, 0}};
 const note_t SOUND_OVER[] = {{800, 120}, {600, 120}, {400, 250}, {0, 0}};
 const note_t SOUND_START[] = {{1047, 80}, {1319, 80}, {1568, 80}, {2093, 160}, {0, 0}};
+const note_t SOUND_SHUTTER[] = {{3200, 18}, {0, 15}, {2200, 22}, {0, 0}};
 
 static void output_tone(uint16_t hz)
 {

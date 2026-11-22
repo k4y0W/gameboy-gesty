@@ -16,7 +16,9 @@ TARGET := $(BUILD)/n6.elf
 LDSCRIPT := vendor/template/STM32N657X0HXQ_AXISRAM2_fsbl.ld
 
 APP_SRC := src/main.c src/lcd.c src/game_screen.c src/input.c src/buzzer.c src/menu_screen.c src/camera.c \
-           src/snake_screen.c src/dino_screen.c ../core/src/snake.c ../core/src/dino.c ../core/src/scoreboard.c ../core/src/frame_protocol.c ../core/src/gesture.c ../core/src/hand.c ../core/src/gesture_net.c
+           src/snake_screen.c src/dino_screen.c src/photo_screen.c src/name_screen.c \
+           ../core/src/snake.c ../core/src/dino.c ../core/src/scoreboard.c ../core/src/name_entry.c \
+           ../core/src/frame_protocol.c ../core/src/gesture.c ../core/src/hand.c ../core/src/gesture_net.c
 VENDOR_SRC := vendor/template/system_stm32n6xx_fsbl.c $(wildcard vendor/hal/Src/*.c)
 ASM_SRC := vendor/template/startup_stm32n657x0hxq_fsbl.s
 

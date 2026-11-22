@@ -22,6 +22,16 @@ static void redraw(void)
 
 void snake_screen_enter(uint32_t now)
 {
+    if (record_ctx.returning) {
+        record_ctx.returning = false;
+        last_tick = now;
+        shown_state = game.state;
+        redraw();
+        if (record_ctx.is_record) {
+            game_screen_record();
+        }
+        return;
+    }
     snake_init(&game, now * 2654435761u + 1u, true);
     last_tick = now;
     shown_state = game.state;
@@ -83,10 +93,11 @@ screen_id_t snake_screen_update(uint32_t now, const controls_t *c)
             place = scoreboard_add(&scores, GAME_SNAKE, game.score);
         }
         shown_state = game.state;
-        redraw();
-        if (place == 1 && game.score > 0) {
-            game_screen_record();
+        if (place > 0 && game.score > 0) {
+            record_ctx = (record_ctx_t){GAME_SNAKE, place, SCREEN_SNAKE, place == 1, false};
+            return place == 1 ? SCREEN_PHOTO : SCREEN_NAME;
         }
+        redraw();
     }
     return SCREEN_SNAKE;
 }

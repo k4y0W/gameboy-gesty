@@ -261,7 +261,11 @@ static void draw_ground(void)
 
 void dino_screen_enter(uint32_t now)
 {
-    dino_init(&game, now * 2246822519u + 7u, true);
+    bool returning = record_ctx.returning;
+    record_ctx.returning = false;
+    if (!returning) {
+        dino_init(&game, now * 2246822519u + 7u, true);
+    }
     paused = false;
     jump_pending = false;
     lcd_fill_rect(0, 0, LCD_WIDTH, BAR_H, GB_DARK);
@@ -272,7 +276,11 @@ void dino_screen_enter(uint32_t now)
     shown_player = dino_player_rect(&game);
     memset(shown_active, 0, sizeof(shown_active));
     draw_objects();
-    message("DINO", "A/PIESC: SKOK");
+    if (returning) {
+        message(record_ctx.is_record ? "REKORD SESJI!" : "KONIEC", "A: ZNOWU B: MENU");
+    } else {
+        message("DINO", "A/PIESC: SKOK");
+    }
     last_step = now;
 }
 
@@ -337,8 +345,13 @@ screen_id_t dino_screen_update(uint32_t now, const controls_t *c)
         if (ev.crashed) {
             buzzer_play(SOUND_OVER);
             draw_objects();
+            draw_score();
             int place = scoreboard_add(&scores, GAME_DINO, game.score);
-            message(place == 1 && game.score > 0 ? "REKORD SESJI!" : "KONIEC", "A: ZNOWU B: MENU");
+            if (place > 0 && game.score > 0) {
+                record_ctx = (record_ctx_t){GAME_DINO, place, SCREEN_DINO, place == 1, false};
+                return place == 1 ? SCREEN_PHOTO : SCREEN_NAME;
+            }
+            message("KONIEC", "A: ZNOWU B: MENU");
         }
     }
     if (now - last_step > DINO_STEP_MS * MAX_STEPS_PER_UPDATE) {

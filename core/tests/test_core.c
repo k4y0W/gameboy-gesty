@@ -6,6 +6,7 @@
 #include "gesture.h"
 #include "dino.h"
 #include "hand.h"
+#include "name_entry.h"
 #include "scoreboard.h"
 #include "snake.h"
 
@@ -547,6 +548,118 @@ static void test_scoreboard(void)
     }
 }
 
+static void test_scoreboard_names_and_photo(void)
+{
+    static scoreboard_t b;
+    static uint8_t src[SCOREBOARD_PHOTO_SRC * SCOREBOARD_PHOTO_SRC];
+    static uint8_t dst[SCOREBOARD_PHOTO_SIZE * SCOREBOARD_PHOTO_SIZE];
+    scoreboard_init(&b);
+
+    /* Skalowanie 96x96 -> 48x48: uśrednianie bloków 2x2. */
+    memset(src, 0, sizeof(src));
+    src[0] = 100;
+    src[1] = 200;
+    src[SCOREBOARD_PHOTO_SRC + 0] = 100;
+    src[SCOREBOARD_PHOTO_SRC + 1] = 200;
+    scoreboard_downsample_photo(src, dst);
+    CHECK(dst[0] == 150);
+    CHECK(dst[1] == 0);
+
+    /* Rekordzista dostaje nick i zdjęcie. */
+    int p1 = scoreboard_add(&b, 0, 20);
+    CHECK(p1 == 1 && !b.has_photo[0]);
+    scoreboard_set_name(&b, 0, p1, "ALA");
+    scoreboard_set_photo(&b, 0, src);
+    CHECK(strcmp(b.top[0][0].name, "ALA") == 0);
+    CHECK(b.has_photo[0] == 1 && b.record_photo[0][0] == 150);
+
+    /* Słabszy wynik w top 5 przesuwa wpisy, ale nie kasuje zdjęcia rekordzisty. */
+    int p2 = scoreboard_add(&b, 0, 10);
+    CHECK(p2 == 2 && b.has_photo[0] == 1);
+    scoreboard_set_name(&b, 0, p2, "BARDZODLUGINICK");
+    CHECK(strcmp(b.top[0][1].name, "BARDZODL") == 0); /* przycięte do 8 znaków */
+
+    /* Nowy rekord przesuwa starą ALA na miejsce 2 i zeruje stare zdjęcie. */
+    int p3 = scoreboard_add(&b, 0, 50);
+    CHECK(p3 == 1 && b.has_photo[0] == 0);
+    CHECK(strcmp(b.top[0][1].name, "ALA") == 0);
+    CHECK(strcmp(b.top[0][2].name, "BARDZODL") == 0);
+    scoreboard_set_name(&b, 0, p3, "OLA");
+    CHECK(strcmp(b.top[0][0].name, "OLA") == 0);
+
+    scoreboard_set_photo(&b, 0, src);
+    CHECK(b.has_photo[0] == 1);
+    scoreboard_clear_photo(&b, 0);
+    CHECK(b.has_photo[0] == 0);
+}
+
+static void test_name_entry(void)
+{
+    name_entry_t e;
+    name_entry_init(&e);
+    CHECK(e.len == 0 && e.row == 0 && e.col == 0 && !e.done);
+    CHECK(name_entry_key_char(0, 0) == 'A');
+    CHECK(name_entry_key_char(3, 8) == '9');
+
+    /* Zawijanie w lewo/prawo i w górę/dół. */
+    CHECK(name_entry_handle(&e, NAME_ACT_LEFT) == NAME_RES_MOVED);
+    CHECK(e.row == 0 && e.col == NAME_ENTRY_COLS - 1); /* 'I' */
+    CHECK(name_entry_handle(&e, NAME_ACT_RIGHT) == NAME_RES_MOVED);
+    CHECK(e.row == 0 && e.col == 0); /* z powrotem 'A' */
+    CHECK(name_entry_handle(&e, NAME_ACT_UP) == NAME_RES_MOVED);
+    CHECK(e.row == NAME_ENTRY_CHAR_ROWS && e.col == 0); /* SPACJA */
+    CHECK(name_entry_handle(&e, NAME_ACT_LEFT) == NAME_RES_MOVED);
+    CHECK(e.row == NAME_ENTRY_CHAR_ROWS && e.col == 2); /* OK */
+    CHECK(name_entry_handle(&e, NAME_ACT_DOWN) == NAME_RES_MOVED);
+    CHECK(e.row == 0 && e.col == 7); /* zawinięcie z rzędu akcji do wiersza 0 */
+
+    /* Wpisywanie znaków, spacji, usuwanie i limit 8 znaków. */
+    name_entry_init(&e);
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_TYPED); /* 'A' */
+    CHECK(name_entry_handle(&e, NAME_ACT_RIGHT) == NAME_RES_MOVED);
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_TYPED); /* 'B' */
+    CHECK(strcmp(e.text, "AB") == 0);
+    CHECK(name_entry_handle(&e, NAME_ACT_BACK) == NAME_RES_DELETED);
+    CHECK(strcmp(e.text, "A") == 0);
+
+    /* Spacja z rzędu akcji. */
+    CHECK(name_entry_handle(&e, NAME_ACT_UP) == NAME_RES_MOVED);
+    CHECK(e.row == NAME_ENTRY_CHAR_ROWS && e.col == 0);
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_TYPED);
+    CHECK(strcmp(e.text, "A ") == 0);
+
+    /* Przycisk USUN w rzędzie akcji. */
+    CHECK(name_entry_handle(&e, NAME_ACT_RIGHT) == NAME_RES_MOVED);
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_DELETED);
+    CHECK(strcmp(e.text, "A") == 0);
+
+    /* Dopełnienie do limitu 8 znaków i próba wpisania 9-tego. */
+    CHECK(name_entry_handle(&e, NAME_ACT_DOWN) == NAME_RES_MOVED);
+    for (int i = 0; i < 7; i++) {
+        CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_TYPED);
+    }
+    CHECK(e.len == NAME_ENTRY_MAX);
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_NONE);
+    CHECK(e.len == NAME_ENTRY_MAX);
+
+    /* Zatwierdzenie przez START. */
+    CHECK(name_entry_handle(&e, NAME_ACT_CONFIRM) == NAME_RES_DONE);
+    CHECK(e.done && e.len == NAME_ENTRY_MAX);
+
+    /* Pusty nick (albo same spacje) po OK zapisuje się jako GRACZ. */
+    name_entry_init(&e);
+    CHECK(name_entry_handle(&e, NAME_ACT_UP) == NAME_RES_MOVED);     /* SPACJA */
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_TYPED); /* " " */
+    CHECK(name_entry_handle(&e, NAME_ACT_LEFT) == NAME_RES_MOVED);   /* OK */
+    CHECK(name_entry_handle(&e, NAME_ACT_SELECT) == NAME_RES_DONE);
+    CHECK(strcmp(e.text, "GRACZ") == 0);
+
+    /* B na pustym nicku kończy i wpisuje GRACZ. */
+    name_entry_init(&e);
+    CHECK(name_entry_handle(&e, NAME_ACT_BACK) == NAME_RES_DONE);
+    CHECK(strcmp(e.text, "GRACZ") == 0);
+}
+
 int main(void)
 {
     test_crc_vector();
@@ -569,6 +682,8 @@ int main(void)
     test_dino_crash_and_restart();
     test_dino_playable();
     test_scoreboard();
+    test_scoreboard_names_and_photo();
+    test_name_entry();
 
     if (failures) {
         printf("%d testow nie przeszlo\n", failures);

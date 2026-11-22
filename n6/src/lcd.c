@@ -316,7 +316,7 @@ void lcd_init(void)
     HAL_Delay(120);
 
     const uint8_t pixel_format = 0x55; /* RGB565 */
-    const uint8_t orientation = 0x28;  /* poziomo, kolejność BGR */
+    const uint8_t orientation = 0xE8;  /* poziomo, obrót 180°, kolejność BGR */
     command(0x3A, &pixel_format, 1);
     command(0x36, &orientation, 1);
     command(0x29, NULL, 0); /* włączenie wyświetlania */

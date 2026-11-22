@@ -29,5 +29,6 @@ extern const note_t SOUND_JUMP[];
 extern const note_t SOUND_POINT[];
 extern const note_t SOUND_OVER[];
 extern const note_t SOUND_START[];
+extern const note_t SOUND_SHUTTER[];
 
 #endif

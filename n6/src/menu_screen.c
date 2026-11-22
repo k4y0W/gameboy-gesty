@@ -8,6 +8,7 @@
 
 settings_t settings = {true, 3, false, true};
 scoreboard_t scores;
+record_ctx_t record_ctx;
 
 enum { ITEM_H = 26, CHAR_W = 12 };
 
@@ -182,33 +183,67 @@ screen_id_t settings_update(uint32_t now, const controls_t *c)
 
 /* --------------------------------------------------------------- wyniki */
 
+static void draw_photo_box(int x, int y, int game)
+{
+    enum { S = SCOREBOARD_PHOTO_SIZE };
+    lcd_fill_rect((uint16_t)x, (uint16_t)y, S + 2, 1, GB_DARKEST);
+    lcd_fill_rect((uint16_t)x, (uint16_t)(y + S + 1), S + 2, 1, GB_DARKEST);
+    lcd_fill_rect((uint16_t)x, (uint16_t)y, 1, S + 2, GB_DARKEST);
+    lcd_fill_rect((uint16_t)(x + S + 1), (uint16_t)y, 1, S + 2, GB_DARKEST);
+    if (scores.has_photo[game]) {
+        lcd_draw_gray((uint16_t)(x + 1), (uint16_t)(y + 1), scores.record_photo[game], S, S, 1);
+    } else {
+        lcd_fill_rect((uint16_t)(x + 1), (uint16_t)(y + 1), S, S, GB_LIGHT);
+        lcd_draw_text_scaled((uint16_t)(x + 13), (uint16_t)(y + 15), "BRAK", GB_DARK, GB_LIGHT, 1);
+        lcd_draw_text_scaled((uint16_t)(x + 13), (uint16_t)(y + 26), "FOTO", GB_DARK, GB_LIGHT, 1);
+    }
+}
+
 static void draw_column(int x, const char *title, int game)
 {
-    lcd_draw_text((uint16_t)x, 62, title, GB_DARK, GB_LIGHTEST);
+    lcd_draw_text((uint16_t)x, 30, title, GB_DARKEST, GB_LIGHTEST);
+    draw_photo_box(x, 48, game);
+
+    /* Nick i wynik aktualnego rekordzisty obok zdjęcia. */
+    int info_x = x + SCOREBOARD_PHOTO_SIZE + 6;
+    lcd_draw_text_scaled((uint16_t)info_x, 50, "REKORD:", GB_DARK, GB_LIGHTEST, 1);
+    const char *best_name = "---";
+    char best_score[16] = "-";
+    if (scores.count[game] > 0) {
+        if (scores.top[game][0].name[0] != '\0') {
+            best_name = scores.top[game][0].name;
+        }
+        snprintf(best_score, sizeof(best_score), "%lu", (unsigned long)scores.top[game][0].score);
+    }
+    lcd_draw_text((uint16_t)info_x, 62, best_name, GB_DARKEST, GB_LIGHTEST);
+    lcd_draw_text_scaled((uint16_t)info_x, 82, best_score, GB_DARK, GB_LIGHTEST, 1);
+
+    /* Lista top 5 z nickami i wynikami. */
     for (int i = 0; i < SCOREBOARD_SIZE; i++) {
         char line[24];
         if (i < scores.count[game]) {
             const score_entry_t *e = &scores.top[game][i];
-            snprintf(line, sizeof(line), "%d. %5lu", i + 1, (unsigned long)e->score);
+            const char *nick = e->name[0] != '\0' ? e->name : "---";
+            snprintf(line, sizeof(line), "%d.%-8s %5lu", i + 1, nick, (unsigned long)e->score);
         } else {
-            snprintf(line, sizeof(line), "%d.     -", i + 1);
+            snprintf(line, sizeof(line), "%d.---          -", i + 1);
         }
         uint16_t fg = i == 0 && scores.count[game] ? GB_DARKEST : GB_DARK;
-        lcd_draw_text((uint16_t)x, (uint16_t)(88 + i * 22), line, fg, GB_LIGHTEST);
+        lcd_draw_text_scaled((uint16_t)x, (uint16_t)(106 + i * 18), line, fg, GB_LIGHTEST, 1);
     }
     char rounds[24];
     snprintf(rounds, sizeof(rounds), "GIER: %u", (unsigned)scores.rounds[game]);
-    lcd_draw_text_scaled((uint16_t)x, 202, rounds, GB_DARK, GB_LIGHTEST, 1);
+    lcd_draw_text_scaled((uint16_t)x, 200, rounds, GB_DARK, GB_LIGHTEST, 1);
 }
 
 void scores_enter(void)
 {
     lcd_fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, GB_LIGHTEST);
     lcd_fill_rect(0, 0, LCD_WIDTH, 6, GB_DARK);
-    draw_centered(20, "WYNIKI SESJI", 3, GB_DARKEST, GB_LIGHTEST);
-    draw_column(28, "SNAKE", GAME_SNAKE);
-    draw_column(180, "DINO", GAME_DINO);
-    lcd_fill_rect(LCD_WIDTH / 2 - 1, 60, 2, 140, GB_LIGHT);
+    draw_centered(10, "WYNIKI SESJI", 2, GB_DARKEST, GB_LIGHTEST);
+    draw_column(4, "SNAKE", GAME_SNAKE);
+    draw_column(164, "DINO", GAME_DINO);
+    lcd_fill_rect(LCD_WIDTH / 2 - 1, 30, 2, 182, GB_LIGHT);
     draw_centered(222, "B LUB A: MENU", 1, GB_DARK, GB_LIGHTEST);
 }
 

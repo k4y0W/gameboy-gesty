@@ -252,6 +252,12 @@ static void enter_screen(screen_id_t s, uint32_t now)
     case SCREEN_SCORES:
         scores_enter();
         break;
+    case SCREEN_PHOTO:
+        photo_screen_enter(now);
+        break;
+    case SCREEN_NAME:
+        name_screen_enter(now);
+        break;
     }
 }
 
@@ -268,6 +274,10 @@ static screen_id_t update_screen(screen_id_t s, uint32_t now, const controls_t *
         return dino_screen_update(now, c);
     case SCREEN_SCORES:
         return scores_update(now, c);
+    case SCREEN_PHOTO:
+        return photo_screen_update(now, c);
+    case SCREEN_NAME:
+        return name_screen_update(now, c);
     }
     return SCREEN_MENU;
 }
@@ -350,30 +360,36 @@ int main(void)
             log_text(text, snprintf(text, sizeof(text), "OBROT 180: %s\r\n", settings.rotate ? "tak" : "nie"));
         }
 
-        int camera_on = settings.gestures && is_game(screen);
-        if (camera_on && !camera_was_on) {
+        int camera_for_game = settings.gestures && is_game(screen);
+        int camera_for_photo = screen == SCREEN_PHOTO;
+        int camera_on = camera_for_game || camera_for_photo;
+        if (camera_for_game && !camera_was_on) {
             gesture_filter_init(&filter, 1, STABLE_FRAMES);
             last_hand = (hand_t){0};
             last_zone = GESTURE_NONE;
             last_label = 0;
         }
-        camera_was_on = camera_on;
+        camera_was_on = camera_for_game;
 
-        /* Klatki obrabiamy tylko w grze z gestami; w menu bufor kamery jest tylko opróżniany. */
+        /* Klatki obrabiamy w grze z gestami albo przy robieniu zdjęcia rekordzisty; inaczej opróżniamy bufor. */
         if (camera_poll(now, camera_on, frame_pixels)) {
             frames_in_second++;
             last_frame = now;
             if (settings.rotate) {
                 rotate_frame_180(frame_pixels, IMAGE_SIZE * IMAGE_SIZE);
             }
-            if (!gesture_net_busy()) {
-                gesture_net_start(frame_pixels); /* kopiuje obraz, więc bufor można nadpisać */
+            if (camera_for_game) {
+                if (!gesture_net_busy()) {
+                    gesture_net_start(frame_pixels); /* kopiuje obraz, więc bufor można nadpisać */
+                }
+                game_screen_preview(frame_pixels, settings.mirror, &last_hand, DEAD_ZONE);
+            } else if (camera_for_photo) {
+                photo_screen_frame(frame_pixels);
             }
-            game_screen_preview(frame_pixels, settings.mirror, &last_hand, DEAD_ZONE);
         }
 
-        /* Jedna warstwa sieci na obieg: najdłuższa trwa kilkanaście ms. */
-        if (camera_on && gesture_net_busy()) {
+        /* Jedna warstwa sieci na obieg: najdłuższa trwa kilkanaście ms; podczas zdjęcia sieć nie liczy. */
+        if (camera_for_game && gesture_net_busy()) {
             uint32_t t0 = HAL_GetTick();
             int done = gesture_net_step();
             net_ms_total += HAL_GetTick() - t0;
@@ -386,7 +402,7 @@ int main(void)
                 }
             }
         }
-        controls.hand_found = camera_on && last_hand.found;
+        controls.hand_found = camera_for_game && last_hand.found;
         controls.zone = last_zone;
 
         if (controls.buttons.pressed) {
